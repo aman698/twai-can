@@ -122,30 +122,6 @@ twai_transmit(&msg, timeout);
    - **Mode**: Normal
    - **Termination**: Enabled (if needed)
 
-### Linux Setup
-```bash
-# Check adapter recognition
-lsusb | grep ZLG
-
-# Install socketcan tools
-sudo apt install can-utils
-
-# Bring up interface
-sudo ip link set can0 up type can bitrate 500000
-```
-
-### Monitoring Commands
-```bash
-# Monitor all CAN frames
-candump can0
-
-# Filter specific ID
-candump can0,0x321:0x7FF
-
-# Send test frame
-cansend can0 321#0102030405060708
-```
-
 ## 🧪 Testing Procedure
 
 ### 1. Hardware Test
@@ -175,35 +151,6 @@ Dummy CAN frame sent
   can0  321   [8]  01 02 03 04 05 06 07 08
 ```
 
-## 🐛 Troubleshooting
-
-### Common Issues
-
-**No frames received:**
-- Check CAN bus termination (120Ω resistors)
-- Verify wiring (CANH/CANL not swapped)
-- Ensure common ground between devices
-- Check baud rate mismatch
-
-**ESP32 initialization fails:**
-- Verify GPIO pins are not conflicting
-- Check power supply (3.3V for VP230)
-- Ensure TWAI driver supports your ESP32 variant
-
-**ZLG adapter not recognized:**
-- Install latest drivers
-- Try different USB port
-- Check Windows Device Manager for driver issues
-
-### Debug Commands
-```bash
-# Check CAN interface status
-ip -details link show can0
-
-# Test loopback mode
-cangen can0 -g 1000 -I 0x321 -L 8
-```
-
 ## 📁 Project Structure
 ```
 twai-can/
@@ -220,54 +167,3 @@ twai-can/
 └── README.md            # This file
 ```
 
-## 🔄 Extending the Project
-
-### Adding Receiver Mode
-Modify the code to include:
-```cpp
-// Add receiver task
-twai_receive(&rx_msg, timeout);
-```
-
-### Multiple Frame Types
-Implement different frame IDs for:
-- Sensor data (0x100-0x1FF)
-- Control commands (0x200-0x2FF)
-- Status information (0x300-0x3FF)
-
-### OBD-II Integration
-Add support for standard OBD-II PIDs:
-- Engine RPM (0x0C)
-- Vehicle speed (0x0D)
-- Throttle position (0x11)
-
-## 📚 Resources
-
-### Documentation
-- [ESP32-S3 Technical Reference Manual](https://docs.espressif.com/projects/esp-idf/en/latest/esp32s3/api-reference/peripherals/twai.html)
-- [ZLG USB-to-CAN User Manual](http://www.zlg.cn/can/down/down/id/2.html)
-- [CAN Bus Specification](https://www.can-cia.org/can-knowledge/can/can-physical-layer/)
-
-### Tools
-- [PlatformIO IDE](https://platformio.org/)
-- [ZCANPRO Software](http://www.zlg.cn/can/down/down/id/28.html)
-- [CANalyzer](https://www.vector.com/int/en/products/products-a-z/software/canalyzer/)
-
-## 🤝 Contributing
-1. Fork the repository
-2. Create feature branch (`git checkout -b feature/amazing-feature`)
-3. Commit changes (`git commit -m 'Add amazing feature'`)
-4. Push to branch (`git push origin feature/amazing-feature`)
-5. Open Pull Request
-
-## 📄 License
-This project is licensed under the MIT License - see the [LICENSE](LICENSE) file for details.
-
-## 🙋‍♂️ Support
-For questions or support:
-- Open an [Issue](https://github.com/aman698/twai-can/issues)
-- Check [Discussions](https://github.com/aman698/twai-can/discussions)
-
----
-
-**Happy CAN bus hacking! 🚌**
